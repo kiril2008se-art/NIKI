@@ -1,0 +1,748 @@
+local a=game:GetService("Players")
+local b=game:GetService("UserInputService")
+local c=game:GetService("RunService")
+local d=game:GetService("TeleportService")
+local e=game:GetService("TweenService")
+local http=game:GetService("HttpService")
+
+local f=a.LocalPlayer
+local g=f:GetMouse()
+local h=workspace.CurrentCamera
+
+
+local keyURL = "https://pastebin.com/raw/c9DTWgcz"
+local getKeyLink = "https://lootdest.org/s?WHCWOwUi"
+local backupKey = "ineedmycheeseburger"
+local keyValid = false
+
+
+local function fetchKeyFromPastebin()
+    local success, response = pcall(function()
+        return http:GetAsync(keyURL, true)
+    end)
+    
+    if success and response then
+        local cleanKey = string.gsub(response, "^%s*(.-)%s*$", "%1")
+        cleanKey = string.gsub(cleanKey, "<[^>]+>", "")
+        if #cleanKey > 0 and #cleanKey < 100 then
+            print("Ключ успешно загружен с Pastebin:", cleanKey)
+            return cleanKey
+        end
+    end
+    
+    warn("Не удалось загрузить ключ с Pastebin. Используется резервный ключ:", backupKey)
+    return backupKey
+end
+
+
+local requiredKey = fetchKeyFromPastebin()
+
+
+local keyGui = Instance.new("ScreenGui")
+keyGui.Parent = game.CoreGui
+keyGui.ResetOnSpawn = false
+keyGui.Name = "KeySystem"
+
+local keyFrame = Instance.new("Frame")
+keyFrame.Size = UDim2.new(0, 300, 0, 250)
+keyFrame.Position = UDim2.new(0.5, -150, 0.5, -125)
+keyFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+keyFrame.Parent = keyGui
+keyFrame.Active = true
+keyFrame.Draggable = true
+
+local keyCorner = Instance.new("UICorner")
+keyCorner.CornerRadius = UDim.new(0, 10)
+keyCorner.Parent = keyFrame
+
+local keyTitle = Instance.new("TextLabel")
+keyTitle.Size = UDim2.new(1, 0, 0, 45)
+keyTitle.BackgroundTransparency = 1
+keyTitle.Text = "KEY SYSTEM"
+keyTitle.Font = Enum.Font.GothamBold
+keyTitle.TextSize = 22
+keyTitle.TextColor3 = Color3.new(1, 1, 1)
+keyTitle.Parent = keyFrame
+
+local keySubtitle = Instance.new("TextLabel")
+keySubtitle.Size = UDim2.new(1, -20, 0, 30)
+keySubtitle.Position = UDim2.new(0, 10, 0, 45)
+keySubtitle.BackgroundTransparency = 1
+keySubtitle.Text = "Key updates every 24 hours"
+keySubtitle.Font = Enum.Font.Gotham
+keySubtitle.TextSize = 14
+keySubtitle.TextColor3 = Color3.fromRGB(255, 170, 0)
+keySubtitle.TextWrapped = true
+keySubtitle.Parent = keyFrame
+
+local keyBox = Instance.new("TextBox")
+keyBox.Size = UDim2.new(0, 260, 0, 40)
+keyBox.Position = UDim2.new(0.5, -130, 0, 90)
+keyBox.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+keyBox.TextColor3 = Color3.new(1, 1, 1)
+keyBox.PlaceholderText = "Enter your key"
+keyBox.PlaceholderColor3 = Color3.fromRGB(150, 150, 150)
+keyBox.Font = Enum.Font.Gotham
+keyBox.TextSize = 16
+keyBox.ClearTextOnFocus = false
+keyBox.Parent = keyFrame
+
+local keyBoxCorner = Instance.new("UICorner")
+keyBoxCorner.CornerRadius = UDim.new(0, 8)
+keyBoxCorner.Parent = keyBox
+
+-- КНОПКА GET KEY
+local getKeyButton = Instance.new("TextButton")
+getKeyButton.Size = UDim2.new(0, 120, 0, 35)
+getKeyButton.Position = UDim2.new(0.5, -130, 0, 145)
+getKeyButton.BackgroundColor3 = Color3.fromRGB(255, 170, 0)
+getKeyButton.Text = "GET KEY"
+getKeyButton.Font = Enum.Font.GothamBold
+getKeyButton.TextSize = 14
+getKeyButton.TextColor3 = Color3.new(1, 1, 1)
+getKeyButton.Parent = keyFrame
+
+local getKeyCorner = Instance.new("UICorner")
+getKeyCorner.CornerRadius = UDim.new(0, 8)
+getKeyCorner.Parent = getKeyButton
+
+
+local submitButton = Instance.new("TextButton")
+submitButton.Size = UDim2.new(0, 120, 0, 35)
+submitButton.Position = UDim2.new(0.5, 10, 0, 145)
+submitButton.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+submitButton.Text = "SUBMIT"
+submitButton.Font = Enum.Font.GothamBold
+submitButton.TextSize = 14
+submitButton.TextColor3 = Color3.new(1, 1, 1)
+submitButton.Parent = keyFrame
+
+local submitCorner = Instance.new("UICorner")
+submitCorner.CornerRadius = UDim.new(0, 8)
+submitCorner.Parent = submitButton
+
+local statusLabel = Instance.new("TextLabel")
+statusLabel.Size = UDim2.new(1, 0, 0, 25)
+statusLabel.Position = UDim2.new(0, 0, 1, -25)
+statusLabel.BackgroundTransparency = 1
+statusLabel.Text = ""
+statusLabel.Font = Enum.Font.Gotham
+statusLabel.TextSize = 12
+statusLabel.TextColor3 = Color3.fromRGB(255, 100, 100)
+statusLabel.Parent = keyFrame
+
+
+getKeyButton.MouseEnter:Connect(function()
+    e:Create(getKeyButton, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(255, 200, 0)}):Play()
+end)
+
+getKeyButton.MouseLeave:Connect(function()
+    e:Create(getKeyButton, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(255, 170, 0)}):Play()
+end)
+
+submitButton.MouseEnter:Connect(function()
+    e:Create(submitButton, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(65, 65, 65)}):Play()
+end)
+
+submitButton.MouseLeave:Connect(function()
+    e:Create(submitButton, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(45, 45, 45)}):Play()
+end)
+
+-- Функция открытия ссылки на lootdest
+local function openGetKeyLink()
+    local success = pcall(function()
+        game:GetService("GuiService"):OpenBrowser(getKeyLink)
+    end)
+    
+    pcall(function()
+        setclipboard(getKeyLink)
+    end)
+    
+    if success then
+        statusLabel.Text = "✓ Link opened! Follow ads to get key"
+    else
+        statusLabel.Text = "✓ Link copied to clipboard!"
+    end
+    statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+    wait(2)
+    statusLabel.Text = ""
+end
+
+getKeyButton.MouseButton1Click:Connect(openGetKeyLink)
+
+-- Проверка ключа при нажатии Enter
+keyBox.FocusLost:Connect(function(enterPressed)
+    if enterPressed then
+        submitButton:Click()
+    end
+end)
+
+
+local function checkKey(inputKey)
+    return inputKey == requiredKey
+end
+
+
+submitButton.MouseButton1Click:Connect(function()
+    local inputKey = keyBox.Text
+    
+    if inputKey == "" then
+        statusLabel.Text = "Please enter a key!"
+        statusLabel.TextColor3 = Color3.fromRGB(255, 100, 100)
+        return
+    end
+    
+    statusLabel.Text = "Checking key..."
+    statusLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
+    
+    wait(0.5)
+    
+    if checkKey(inputKey) then
+        keyValid = true
+        statusLabel.Text = "✓ Key accepted!"
+        statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+        
+        e:Create(keyFrame, TweenInfo.new(0.5), {BackgroundTransparency = 1}):Play()
+        wait(0.3)
+        keyGui:Destroy()
+        
+        startMainHack()
+    else
+        statusLabel.Text = "✗ Invalid key!"
+        statusLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+        keyBox.Text = ""
+    end
+end)
+
+
+function startMainHack()
+    local i = true
+    local j = false
+    local fovSize = 120
+    local showDistance = true
+
+    local k = Enum.KeyCode.LeftAlt
+    local l = Enum.UserInputType.MouseButton2
+
+    local m = false
+    local n = false
+
+    local o = Instance.new("ScreenGui")
+    o.Parent = game.CoreGui
+    o.ResetOnSpawn = false
+    o.Name = "UniversalHub"
+
+    local p = Instance.new("Frame", o)
+    p.Size = UDim2.new(0, 360, 0, 330)
+    p.Position = UDim2.new(.5, -180, .5, -165)
+    p.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    Instance.new("UICorner", p).CornerRadius = UDim.new(0, 12)
+
+    local q = Instance.new("Frame", p)
+    q.Size = UDim2.new(1, 0, 0, 4)
+
+    local r = 0
+
+    c.RenderStepped:Connect(function()
+        r = r + .002
+        if r > 1 then r = 0 end
+        q.BackgroundColor3 = Color3.fromHSV(r, 1, 1)
+    end)
+
+    local s = false
+    local t
+    local u
+    local v
+
+    local w = Instance.new("Frame", p)
+    w.Size = UDim2.new(1, 0, 0, 45)
+    w.BackgroundTransparency = 1
+
+    w.InputBegan:Connect(function(x)
+        if x.UserInputType == Enum.UserInputType.MouseButton1 then
+            s = true
+            t = x.Position
+            u = p.Position
+            x.Changed:Connect(function()
+                if x.UserInputState == Enum.UserInputState.End then
+                    s = false
+                end
+            end)
+        end
+    end)
+
+    w.InputChanged:Connect(function(x)
+        if x.UserInputType == Enum.UserInputType.MouseMovement then
+            v = x
+        end
+    end)
+
+    b.InputChanged:Connect(function(x)
+        if x == v and s then
+            local y = x.Position - t
+            p.Position = UDim2.new(u.X.Scale, u.X.Offset + y.X, u.Y.Scale, u.Y.Offset + y.Y)
+        end
+    end)
+
+    local z = Instance.new("TextLabel", p)
+    z.Size = UDim2.new(1, 0, 0, 45)
+    z.BackgroundTransparency = 1
+    z.Text = "UNIVERSAL HUB"
+    z.Font = Enum.Font.GothamBold
+    z.TextSize = 22
+    z.TextColor3 = Color3.new(1, 1, 1)
+
+    local A = Instance.new("Frame", p)
+    A.Size = UDim2.new(1, 0, 0, 35)
+    A.Position = UDim2.new(0, 0, 0, 45)
+    A.BackgroundTransparency = 1
+
+    local function B(C, D)
+        local E = Instance.new("TextButton", A)
+        E.Size = UDim2.new(0, 110, 1, 0)
+        E.Position = UDim2.new(0, D, 0, 0)
+        E.Text = C
+        E.Font = Enum.Font.Gotham
+        E.TextSize = 14
+        E.TextColor3 = Color3.new(1, 1, 1)
+        E.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        Instance.new("UICorner", E).CornerRadius = UDim.new(0, 8)
+        return E
+    end
+
+    local F = B("ESP", 10)
+    local G = B("AIM", 125)
+    local H = B("SETTINGS", 240)
+
+    local I = Instance.new("Frame", p)
+    I.Size = UDim2.new(1, 0, 1, -100)
+    I.Position = UDim2.new(0, 0, 0, 85)
+    I.BackgroundTransparency = 1
+
+    local J = Instance.new("Frame", I)
+    J.Size = UDim2.new(1, 0, 1, 0)
+    J.BackgroundTransparency = 1
+
+    local K = J:Clone()
+    K.Parent = I
+    K.Visible = false
+
+    local L = J:Clone()
+    L.Parent = I
+    L.Visible = false
+
+    local function M(N)
+        J.Visible = false
+        K.Visible = false
+        L.Visible = false
+        N.Visible = true
+    end
+
+    F.MouseButton1Click:Connect(function() M(J) end)
+    G.MouseButton1Click:Connect(function() M(K) end)
+    H.MouseButton1Click:Connect(function() M(L) end)
+
+    local function O(P, Q, R)
+        local S = Instance.new("TextButton", P)
+        S.Size = UDim2.new(0, 220, 0, 38)
+        S.Position = UDim2.new(.5, -110, 0, R)
+        S.Text = Q
+        S.Font = Enum.Font.Gotham
+        S.TextSize = 14
+        S.TextColor3 = Color3.new(1, 1, 1)
+        S.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+
+        Instance.new("UICorner", S).CornerRadius = UDim.new(0, 10)
+
+        S.MouseEnter:Connect(function()
+            e:Create(S, TweenInfo.new(.15), { BackgroundColor3 = Color3.fromRGB(65, 65, 65) }):Play()
+        end)
+
+        S.MouseLeave:Connect(function()
+            e:Create(S, TweenInfo.new(.15), { BackgroundColor3 = Color3.fromRGB(45, 45, 45) }):Play()
+        end)
+
+        return S
+    end
+
+    -- ESP ВКЛАДКА
+    local T = O(J, "ESP ON", 20)
+
+    -- Кнопка для включения/выключения отображения дистанции
+    local distanceButton = Instance.new("TextButton", J)
+    distanceButton.Size = UDim2.new(0, 220, 0, 38)
+    distanceButton.Position = UDim2.new(.5, -110, 0, 70)
+    distanceButton.Text = "Distance: ON"
+    distanceButton.Font = Enum.Font.Gotham
+    distanceButton.TextSize = 14
+    distanceButton.TextColor3 = Color3.new(1, 1, 1)
+    distanceButton.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+    Instance.new("UICorner", distanceButton).CornerRadius = UDim.new(0, 10)
+
+    distanceButton.MouseEnter:Connect(function()
+        e:Create(distanceButton, TweenInfo.new(.15), { BackgroundColor3 = Color3.fromRGB(65, 65, 65) }):Play()
+    end)
+
+    distanceButton.MouseLeave:Connect(function()
+        e:Create(distanceButton, TweenInfo.new(.15), { BackgroundColor3 = Color3.fromRGB(45, 45, 45) }):Play()
+    end)
+
+    -- AIM ВКЛАДКА
+    local U = O(K, "AIM OFF", 20)
+    local X = O(K, "Aim Key: RMB", 140)
+
+    -- Слайдер FOV
+    local fovLabel = Instance.new("TextLabel", K)
+    fovLabel.Size = UDim2.new(0, 220, 0, 20)
+    fovLabel.Position = UDim2.new(.5, -110, 0, 190)
+    fovLabel.BackgroundTransparency = 1
+    fovLabel.Text = "FOV Size: " .. fovSize
+    fovLabel.Font = Enum.Font.Gotham
+    fovLabel.TextSize = 14
+    fovLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+
+    local sliderBg = Instance.new("Frame", K)
+    sliderBg.Size = UDim2.new(0, 220, 0, 10)
+    sliderBg.Position = UDim2.new(.5, -110, 0, 215)
+    sliderBg.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    Instance.new("UICorner", sliderBg).CornerRadius = UDim.new(0, 5)
+
+    local sliderFill = Instance.new("Frame", sliderBg)
+    sliderFill.Size = UDim2.new(fovSize / 300, 0, 1, 0)
+    sliderFill.BackgroundColor3 = Color3.fromRGB(255, 170, 0)
+    Instance.new("UICorner", sliderFill).CornerRadius = UDim.new(0, 5)
+
+    local sliderButton = Instance.new("TextButton", K)
+    sliderButton.Size = UDim2.new(0, 20, 0, 20)
+    sliderButton.Position = UDim2.new(.5, -110 + (fovSize / 300 * 220) - 10, 0, 210)
+    sliderButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    sliderButton.Text = ""
+    sliderButton.ZIndex = 2
+    Instance.new("UICorner", sliderButton).CornerRadius = UDim.new(1, 0)
+
+    local dragging = false
+
+    sliderButton.MouseButton1Down:Connect(function()
+        dragging = true
+    end)
+
+    b.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = false
+        end
+    end)
+
+    b.InputChanged:Connect(function(input)
+        if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+            local mousePos = b:GetMouseLocation()
+            local sliderPos = sliderBg.AbsolutePosition.X
+            local relativeX = math.clamp(mousePos.X - sliderPos, 0, sliderBg.AbsoluteSize.X)
+            local newSize = (relativeX / sliderBg.AbsoluteSize.X) * 300
+            newSize = math.clamp(newSize, 50, 300)
+            fovSize = math.floor(newSize)
+
+            sliderFill.Size = UDim2.new(fovSize / 300, 0, 1, 0)
+            sliderButton.Position = UDim2.new(.5, -110 + (fovSize / 300 * 220) - 10, 0, 210)
+            fovLabel.Text = "FOV Size: " .. fovSize
+            if af then
+                af.Radius = fovSize
+            end
+        end
+    end)
+
+    -- SETTINGS ВКЛАДКА
+    local V = O(L, "Menu Key: LeftAlt", 20)
+
+    -- Кнопка Server Hop
+    local serverHopButton = Instance.new("TextButton", L)
+    serverHopButton.Size = UDim2.new(0, 220, 0, 38)
+    serverHopButton.Position = UDim2.new(.5, -110, 0, 70)
+    serverHopButton.Text = "Server Hop"
+    serverHopButton.Font = Enum.Font.Gotham
+    serverHopButton.TextSize = 14
+    serverHopButton.TextColor3 = Color3.new(1, 1, 1)
+    serverHopButton.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+    Instance.new("UICorner", serverHopButton).CornerRadius = UDim.new(0, 10)
+
+    serverHopButton.MouseEnter:Connect(function()
+        e:Create(serverHopButton, TweenInfo.new(.15), { BackgroundColor3 = Color3.fromRGB(65, 65, 65) }):Play()
+    end)
+
+    serverHopButton.MouseLeave:Connect(function()
+        e:Create(serverHopButton, TweenInfo.new(.15), { BackgroundColor3 = Color3.fromRGB(45, 45, 45) }):Play()
+    end)
+
+    -- Функция Server Hop
+    serverHopButton.MouseButton1Click:Connect(function()
+        statusLabel.Text = "Searching for new server..."
+        statusLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
+
+        local success, response = pcall(function()
+            return http:GetAsync("https://games.roblox.com/v1/games/" .. game.PlaceId .. "/servers/Public?limit=100")
+        end)
+
+        if success then
+            local data = http:JSONDecode(response)
+            local servers = {}
+            for _, server in pairs(data.data) do
+                if server.playing < server.maxPlayers and server.id ~= game.JobId then
+                    table.insert(servers, server.id)
+                end
+            end
+
+            if #servers > 0 then
+                local randomServer = servers[math.random(1, #servers)]
+                d:TeleportToPlaceInstance(game.PlaceId, randomServer, f)
+            else
+                statusLabel.Text = "No servers found!"
+                statusLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+                wait(2)
+                statusLabel.Text = ""
+            end
+        else
+            statusLabel.Text = "Server hop failed!"
+            statusLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+            wait(2)
+            statusLabel.Text = ""
+        end
+    end)
+
+    local W = O(L, "Rejoin", 120)
+
+    W.MouseButton1Click:Connect(function()
+        d:Teleport(game.PlaceId, f)
+    end)
+
+    V.MouseButton1Click:Connect(function()
+        V.Text = "Press key..."
+        m = true
+    end)
+
+    X.MouseButton1Click:Connect(function()
+        X.Text = "Press key..."
+        n = true
+    end)
+
+    b.InputBegan:Connect(function(Y, Z)
+        if Z then return end
+
+        if m then
+            k = Y.KeyCode
+            V.Text = "Menu Key: " .. Y.KeyCode.Name
+            m = false
+            return
+        end
+
+        if n then
+            if Y.UserInputType == Enum.UserInputType.MouseButton1
+                or Y.UserInputType == Enum.UserInputType.MouseButton2 then
+                l = Y.UserInputType
+                X.Text = "Aim Key: " .. tostring(Y.UserInputType):gsub("Enum.UserInputType.", "")
+                n = false
+                return
+            elseif Y.KeyCode ~= Enum.KeyCode.Unknown then
+                l = Y.KeyCode
+                X.Text = "Aim Key: " .. Y.KeyCode.Name
+                n = false
+                return
+            end
+        end
+
+        if Y.KeyCode == k then
+            p.Visible = not p.Visible
+        end
+    end)
+
+    -- Функция ESP с Highlight
+    local function updateHighlight(player)
+        if player == f then return end
+        if not player.Character then return end
+
+        if not i then
+            local highlight = player.Character:FindFirstChildOfClass("Highlight")
+            if highlight then highlight:Destroy() end
+            return
+        end
+
+        local highlight = player.Character:FindFirstChildOfClass("Highlight")
+        if not highlight then
+            highlight = Instance.new("Highlight")
+            highlight.Parent = player.Character
+            highlight.FillTransparency = 0.5
+        end
+
+        if player.Team == f.Team then
+            highlight.FillColor = Color3.fromRGB(0, 0, 255)
+        else
+            highlight.FillColor = Color3.fromRGB(255, 0, 0)
+        end
+    end
+
+    -- Функция для удаления всех дистанций
+    local function removeAllDistances()
+        for _, player in pairs(a:GetPlayers()) do
+            if player ~= f and player.Character then
+                local oldGui = player.Character:FindFirstChild("DistanceGui")
+                if oldGui then
+                    oldGui:Destroy()
+                end
+            end
+        end
+    end
+
+    -- Функция обновления дистанции
+    local function updateDistanceDisplay()
+        if not i or not showDistance then
+            removeAllDistances()
+            return
+        end
+
+        for _, player in pairs(a:GetPlayers()) do
+            if player ~= f and player.Character and player.Character:FindFirstChild("Head") and f.Character and f.Character:FindFirstChild("HumanoidRootPart") then
+                -- Удаляем старый BillboardGui если есть
+                local oldGui = player.Character:FindFirstChild("DistanceGui")
+                if oldGui then
+                    oldGui:Destroy()
+                end
+
+                local head = player.Character.Head
+                local distance = math.floor((f.Character.HumanoidRootPart.Position - head.Position).Magnitude)
+
+                local billboard = Instance.new("BillboardGui")
+                billboard.Name = "DistanceGui"
+                billboard.Parent = head
+                billboard.Size = UDim2.new(0, 100, 0, 50)
+                billboard.StudsOffset = Vector3.new(0, 3, 0)
+                billboard.AlwaysOnTop = true
+                billboard.ResetOnSpawn = false
+                billboard.ClipsDescendants = false
+                billboard.Active = false
+
+                local textLabel = Instance.new("TextLabel", billboard)
+                textLabel.Size = UDim2.new(1, 0, 1, 0)
+                textLabel.BackgroundTransparency = 1
+                textLabel.Text = distance .. " studs"
+                textLabel.TextColor3 = player.Team == f.Team and Color3.fromRGB(0, 255, 255) or Color3.fromRGB(255, 255, 0)
+                textLabel.TextStrokeTransparency = 0.5
+                textLabel.Font = Enum.Font.GothamBold
+                textLabel.TextSize = 14
+            end
+        end
+    end
+
+    -- Обработка кнопки Distance
+    distanceButton.MouseButton1Click:Connect(function()
+        showDistance = not showDistance
+        distanceButton.Text = showDistance and "Distance: ON" or "Distance: OFF"
+        removeAllDistances()
+        if showDistance then
+            updateDistanceDisplay()
+        end
+    end)
+
+    -- Подключаем обновления
+    a.PlayerAdded:Connect(function(player)
+        player.CharacterAdded:Connect(function()
+            wait(0.5)
+            updateHighlight(player)
+            updateDistanceDisplay()
+        end)
+        updateHighlight(player)
+    end)
+
+    a.PlayerRemoving:Connect(function()
+        updateDistanceDisplay()
+    end)
+
+    f.CharacterAdded:Connect(function()
+        wait(1)
+        updateDistanceDisplay()
+        for _, player in pairs(a:GetPlayers()) do
+            updateHighlight(player)
+        end
+    end)
+
+    T.MouseButton1Click:Connect(function()
+        i = not i
+        T.Text = i and "ESP ON" or "ESP OFF"
+
+        for _, player in pairs(a:GetPlayers()) do
+            updateHighlight(player)
+        end
+        if not i then
+            removeAllDistances()
+        else
+            updateDistanceDisplay()
+        end
+    end)
+
+    -- AIMBOT
+    local af = Drawing.new("Circle")
+    af.Radius = fovSize
+    af.Thickness = 2
+    af.Color = Color3.new(1, 1, 1)
+    af.Filled = false
+    af.Visible = false
+    af.NumSides = 60
+
+    U.MouseButton1Click:Connect(function()
+        j = not j
+        U.Text = j and "AIM ON" or "AIM OFF"
+        af.Visible = j
+    end)
+
+    c.RenderStepped:Connect(function()
+        af.Position = Vector2.new(g.X, g.Y)
+        af.Radius = fovSize
+
+        -- Обновляем дистанцию
+        updateDistanceDisplay()
+
+        if not j then return end
+
+        if typeof(l) == "EnumItem" then
+            if l.EnumType == Enum.UserInputType then
+                if not b:IsMouseButtonPressed(l) then return end
+            else
+                if not b:IsKeyDown(l) then return end
+            end
+        end
+
+        local closestTarget = nil
+        local closestDistance = fovSize
+
+        for _, player in pairs(a:GetPlayers()) do
+            if player ~= f and player.Character and player.Character:FindFirstChild("Head") then
+                if player.Team ~= f.Team then
+                    local headPos = player.Character.Head.Position
+                    local vector, onScreen = h:WorldToViewportPoint(headPos)
+
+                    if onScreen then
+                        local distance = (Vector2.new(vector.X, vector.Y) - Vector2.new(g.X, g.Y)).Magnitude
+
+                        if distance < closestDistance then
+                            closestDistance = distance
+                            closestTarget = player
+                        end
+                    end
+                end
+            end
+        end
+
+        if closestTarget and closestTarget.Character and closestTarget.Character:FindFirstChild("Head") then
+            h.CFrame = CFrame.new(h.CFrame.Position, closestTarget.Character.Head.Position)
+        end
+    end)
+
+    local am = Instance.new("TextLabel", p)
+    am.Size = UDim2.new(1, 0, 0, 20)
+    am.Position = UDim2.new(0, 0, 1, -20)
+    am.BackgroundTransparency = 1
+    am.Text = "by NIKI"
+    am.Font = Enum.Font.Gotham
+    am.TextSize = 14
+    am.TextColor3 = Color3.fromRGB(170, 170, 170)
+end
+
+-- Защита от удаления окна ввода ключа
+keyGui.Parent = game.CoreGui
